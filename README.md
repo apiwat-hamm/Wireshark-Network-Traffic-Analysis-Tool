@@ -142,7 +142,86 @@ To generate the network traffic, I started a Python HTTP server on Kali Linux an
 | **HTTP 200 OK** | Kali Linux returned the requested web page. |
 | **FIN, ACK** | Windows initiated a graceful connection termination. |
 
-# Nmap Port Scan
+# 5. Nmap Port Scan Analysis
+
+I performed a TCP SYN scan using Nmap from the Kali Linux virtual machine to identify open ports on the Windows Server 2022 system (`10.10.10.10`). While the scan was running, Wireshark captured the network traffic to observe how Nmap probes ports and determines whether they are open or closed.
+
+**Command:** sudo nmap -sS -sV -O 10.10.10.10
+
+<p align="center">
+
+<img width="591" height="172" alt="Screenshot 2026-07-12 221743" src="https://github.com/user-attachments/assets/ba6f6952-0695-4fc2-99b6-25e699756bb4" />
+
+</p>
+
+| Syntax | Meaning |
+|--------|---------|
+| `sudo` | Runs the command with administrator (root) privileges. Root access is required for raw packet features such as SYN scanning and operating system detection. |
+| `nmap` | Starts the Nmap network scanning tool. |
+| `-sS` | TCP SYN Scan (Half-Open Scan). Nmap sends a SYN packet to each target port. If the target responds with a **SYN/ACK**, the port is considered open.  |
+| `-sV` | Service Version Detection. |
+| `-O` | Operating System Detection. |
+
+**The result output**
+
+<p align="center">
+
+<img width="1069" height="608" alt="Screenshot 2026-07-13 030955" src="https://github.com/user-attachments/assets/c3989255-f9b7-4a69-a3d2-fb031707aef7" />
+
+---
+
+**Filter:** tcp
+
+<img width="1475" height="929" alt="Screenshot 2026-07-12 222030" src="https://github.com/user-attachments/assets/8ad99cf0-0615-44d5-bc8b-1539af5f83c8" />
+
+</p>
+
+---
+
+**Filter:** tcp.flags.syn == 1 && tcp.flags.ack == 0
+
+<p align="center">
+
+<img width="1483" height="874" alt="Screenshot 2026-07-12 222925" src="https://github.com/user-attachments/assets/27395a5b-d9e9-4eb9-8114-b0a220a05149" />
+
+</P>
+
+---
+
+**Filter:** tcp.flags.syn == 1 && tcp.flags.ack == 1
+
+<p align="center">
+
+<img width="1469" height="888" alt="Screenshot 2026-07-12 223029" src="https://github.com/user-attachments/assets/d27d4a8f-77b8-4149-a10b-57a522a6be41" />
+
+</P>
+
+---
+
+**Filter:** tcp.flags.reset == 1
+
+<p align="center">
+
+<img width="1560" height="887" alt="Screenshot 2026-07-12 223100" src="https://github.com/user-attachments/assets/0ab9763b-d9c8-4f9d-8682-64232d2acfc2" />
+
+</P>
+
+
+## Explain
+- Kali Linux used Nmap to send TCP **SYN** packets to multiple ports on the Windows Server.
+- If a destination port was **open**, the server responded with a **SYN/ACK** packet.
+- Nmap immediately sent a **RST** packet instead of completing the TCP three-way handshake.
+- This technique is known as a **TCP SYN (half-open) scan**, allowing Nmap to identify open ports without establishing a full TCP connection.
+
+## The purpose of this Nmap command
+
+- This command is commonly used during the reconnaissance phase of a security assessment to gather information about a target system.
+- It can identify open TCP ports on the target host.
+- It can reveal service version information and service running on those port.
+- It can detect operating system.
+
+
+
 
 
 
